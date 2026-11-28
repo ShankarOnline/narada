@@ -311,7 +311,7 @@ async fn fs_trust_host_key(app: State<'_, App>, host: String, port: u16, key: St
 #[tauri::command]
 async fn fs_open_system(app: State<'_, App>, loc: String) -> FsRes<()> {
     let l = parse(&loc)?;
-    let native = l.forms().into_iter().find(|f| f.label.starts_with("Local path") || f.label.starts_with("UNC") || f.label.starts_with("Mount"));
+    let native = l.forms().into_iter().find(|f| f.label == "Path" || f.label.starts_with("UNC") || f.label.starts_with("Mount"));
     let target = match native {
         Some(f) => f.value,
         None => {
@@ -349,7 +349,7 @@ async fn fs_open_system(app: State<'_, App>, loc: String) -> FsRes<()> {
 #[tauri::command]
 async fn fs_reveal(loc: String) -> FsRes<()> {
     let l = parse(&loc)?;
-    let native = l.forms().into_iter().find(|f| f.label.starts_with("Local path") || f.label.starts_with("UNC") || f.label.starts_with("Mount"));
+    let native = l.forms().into_iter().find(|f| f.label == "Path" || f.label.starts_with("UNC") || f.label.starts_with("Mount"));
     match native {
         Some(f) => tokio::task::spawn_blocking(move || netscan::reveal(&f.value)).await.map_err(|e| other(e.to_string()))?.map_err(other),
         None => Err(other("This item isn't on a local disk; browse to its folder here instead.")),
@@ -511,7 +511,7 @@ fn term_close(app: State<'_, App>, id: u32) {
 fn term_quote(shell: String, path: String) -> String {
     let native = Loc::parse(&path)
         .ok()
-        .and_then(|l| l.forms().into_iter().find(|f| f.label.starts_with("Local path") || f.label.starts_with("UNC") || f.label.starts_with("Mount")).map(|f| f.value))
+        .and_then(|l| l.forms().into_iter().find(|f| f.label == "Path" || f.label.starts_with("UNC") || f.label.starts_with("Mount")).map(|f| f.value))
         .unwrap_or(path);
     term::quote_for(&shell, &native)
 }
@@ -584,7 +584,7 @@ async fn drop_send(app: State<'_, App>, phone_id: String, loc: String) -> Res<dr
     let native = l
         .forms()
         .into_iter()
-        .find(|f| f.label.starts_with("Local path") || f.label.starts_with("UNC") || f.label.starts_with("Mount"))
+        .find(|f| f.label == "Path" || f.label.starts_with("UNC") || f.label.starts_with("Mount"))
         .map(|f| f.value)
         .ok_or("Only files on this computer or a mounted share can be sent to a phone for now.")?;
     srv.send_to_phone(&phone_id, std::path::Path::new(&native)).await

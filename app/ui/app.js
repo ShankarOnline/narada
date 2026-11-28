@@ -79,6 +79,32 @@ const SECTIONS = [
   { id: 'cast', name: 'Casting & media', ico: '▶', ch: ['cast'] },
 ];
 const KIND_ICO = { router: '⌬', printer: '⎙', nas: '🗄', media: '▶', phone: '📱', windows: '⊞', server: '▤', computer: '💻', iot: '◌', device: '◦', pi: 'π', tv: '▶' };
+// Colourful flat SVG icons for the sidebar / dock (sized in em via .fi).
+const SIDE_ICONS = {
+  computer: '<svg class="fi" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2" fill="#3f7fd6"/><rect x="5" y="7" width="14" height="8" rx="1" fill="#bcd4f5"/><rect x="9" y="18" width="6" height="2" rx="1" fill="#3f7fd6"/></svg>',
+  star: '<svg class="fi" viewBox="0 0 24 24"><path fill="#f4b740" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L5.5 9.7l5.9-.9z"/></svg>',
+  disk: '<svg class="fi" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5" fill="#6b7a90"/><rect x="5.5" y="8.3" width="13" height="3.4" rx="1" fill="rgba(255,255,255,.3)"/><circle cx="17" cy="15" r="1.3" fill="#fff"/></svg>',
+  all: '<svg class="fi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#17a999"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg>',
+  lan: '<svg class="fi" viewBox="0 0 24 24"><path fill="#2e9e5b" d="M12 3.2l9 7.3h-2.6V20H5.6v-9.5H3z"/></svg>',
+  tailscale: '<svg class="fi" viewBox="0 0 24 24"><g fill="#6b5cf0"><circle cx="7" cy="8" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="17" cy="8" r="2"/><circle cx="7" cy="14" r="2" opacity=".4"/><circle cx="12" cy="14" r="2"/><circle cx="17" cy="14" r="2" opacity=".4"/></g></svg>',
+  bonjour: '<svg class="fi" viewBox="0 0 24 24"><path fill="#e0577d" d="M12 4l1.9 4.3L18 10l-4.1 1.7L12 16l-1.9-4.3L6 10l4.1-1.7z"/></svg>',
+  netbios: '<svg class="fi" viewBox="0 0 24 24"><g fill="#3b74c4"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></g></svg>',
+  smb: '<svg class="fi" viewBox="0 0 24 24"><path fill="#5aa0e0" d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
+  ssh: '<svg class="fi" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="#2d3748"/><path d="M7 10l3 2.5L7 15M12.5 15h4.5" stroke="#4fd1b8" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ftp: '<svg class="fi" viewBox="0 0 24 24"><g stroke="#d9703a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5v9.5M8 4.5L5.3 7.2M8 4.5l2.7 2.7"/><path d="M16 19.5V10M16 19.5l2.7-2.7M16 19.5l-2.7-2.7"/></g></svg>',
+  printer: '<svg class="fi" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="6" rx="1" fill="#9aa7b4"/><rect x="4" y="9" width="16" height="7" rx="2" fill="#7d8b99"/><rect x="7" y="14" width="10" height="6" rx="1" fill="#cdd5dd"/><circle cx="17" cy="12" r="1" fill="#fff"/></svg>',
+  web: '<svg class="fi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#3f7fd6"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17M12 3.5c-2.6 2.4-2.6 14.6 0 17" stroke="#fff" stroke-width="1" fill="none"/></svg>',
+  cast: '<svg class="fi" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2" fill="#8a6cff"/><path d="M10 9.5v5l4-2.5z" fill="#fff"/></svg>',
+  phone: '<svg class="fi" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5" fill="#e0577d"/><rect x="9" y="5.5" width="6" height="11" rx="1" fill="#fff" opacity=".85"/><circle cx="12" cy="18.5" r="1" fill="#fff"/></svg>',
+};
+const sideIcon = key => SIDE_ICONS[key] || SIDE_ICONS.all;
+// Known extensions are hidden from the displayed name unless the user opts to show them.
+const KNOWN_EXT = new Set('pdf txt md log ini cfg conf env json js ts jsx tsx rs py go java kt c h cpp hpp cs sh ps1 bat rb php swift html htm css xml yaml yml toml sql png jpg jpeg gif webp bmp heic svg ico tif tiff mp4 mov mkv avi webm m4v wmv flv mp3 wav flac m4a ogg aac wma opus zip 7z rar tar gz xz bz2 zst exe msi app apk deb rpm appimage dmg doc docx odt rtf xls xlsx csv tsv ods ppt pptx odp'.split(' '));
+function displayName(e) {
+  if (e.isDir || (S.settings && S.settings.showExtensions)) return e.name;
+  const m = /^(.+)\.([^.]+)$/.exec(e.name);
+  return (m && KNOWN_EXT.has(m[2].toLowerCase())) ? m[1] : e.name;
+}
 
 /* ---------- state ---------- */
 const S = {
@@ -421,24 +447,24 @@ function renderSidebar() {
   sb.innerHTML = '';
   const v = S.view;
   const item = (ico, name, active, onclick, count) =>
-    el('div', { class: 'side-item' + (active ? ' active' : ''), onclick },
-      el('span', { class: 'ico', text: ico }), el('span', { text: name }),
+    el('div', { class: 'side-item' + (active ? ' active' : ''), onclick, title: name },
+      el('span', { class: 'ico', html: ico }), el('span', { class: 'lbl', text: name }),
       count != null ? el('span', { class: 'count', text: count }) : null);
   const g1 = el('div', { class: 'side-group' }, el('div', { class: 'side-title', text: 'This computer' }));
-  g1.append(item('💻', 'Drives and folders', v.type === 'roots', () => go({ type: 'roots' })));
-  g1.append(item('★', 'Favourites', v.type === 'favourites', () => go({ type: 'favourites' }), (S.settings?.favourites || []).length || null));
-  g1.append(item('🖴', 'Drives & partitions', v.type === 'disks', () => go({ type: 'disks' })));
+  g1.append(item(sideIcon('computer'), 'Drives and folders', v.type === 'roots', () => go({ type: 'roots' })));
+  g1.append(item(sideIcon('star'), 'Favourites', v.type === 'favourites', () => go({ type: 'favourites' }), (S.settings?.favourites || []).length || null));
+  g1.append(item(sideIcon('disk'), 'Drives & partitions', v.type === 'disks', () => go({ type: 'disks' })));
   sb.append(g1);
   const g2 = el('div', { class: 'side-group' }, el('div', { class: 'side-title', text: 'Network' + (S.scanning ? ' · scanning…' : '') }));
   for (const sec of SECTIONS) {
     const n = S.records.filter(r => inSection(r, sec)).length;
     if (sec.id !== 'all' && sec.id !== 'lan' && sec.id !== 'tailscale' && !n) continue;
     const active = (v.type === 'section' && v.id === sec.id);
-    g2.append(item(sec.ico, sec.name, active, () => go({ type: 'section', id: sec.id }), n));
+    g2.append(item(sideIcon(sec.id), sec.name, active, () => go({ type: 'section', id: sec.id }), n));
   }
   sb.append(g2);
   const g3 = el('div', { class: 'side-group' }, el('div', { class: 'side-title', text: 'Phones' }));
-  g3.append(item('📱', 'Drop page', false, () => openDock('phones'), S.phones.length || null));
+  g3.append(item(sideIcon('phone'), 'Drop page', false, () => openDock('phones'), S.phones.length || null));
   sb.append(g3);
 }
 
@@ -685,24 +711,66 @@ function kindLabel(e) {
   const m = /\.([^.]+)$/.exec(e.name);
   return m ? m[1].toUpperCase() + ' file' : 'File';
 }
+// Flat, colourful file/folder icons as inline SVG (sized in em, so they scale with the view).
+function fileBadge(color, inner) {
+  return `<svg class="fi" viewBox="0 0 24 24"><rect x="3" y="2.5" width="18" height="19" rx="3.5" fill="${color}"/>${inner}</svg>`;
+}
+const FOLDER_SVG = '<svg class="fi" viewBox="0 0 24 24"><path fill="#f4b740" d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
 function entryIcon(e) {
-  if (e.kind === 'drive') return '🖴';
-  if (e.kind === 'share') return '🗀';
-  if (e.kind === 'system') return '◉';
-  if (e.isDir) return '📁';
-  if (/\.(png|jpe?g|gif|webp|bmp|heic|svg)$/i.test(e.name)) return '🖼';
-  if (/\.(mp4|mov|mkv|avi|webm)$/i.test(e.name)) return '🎞';
-  if (/\.(mp3|wav|flac|m4a|ogg)$/i.test(e.name)) return '♪';
-  if (/\.(zip|7z|rar|tar|gz|xz)$/i.test(e.name)) return '🗜';
-  if (/\.pdf$/i.test(e.name)) return '📕';
-  return '📄';
+  if (e.kind === 'drive') return '<svg class="fi" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5" fill="#6b7a90"/><rect x="5.5" y="8.3" width="13" height="3.6" rx="1" fill="rgba(255,255,255,.25)"/><circle cx="17" cy="15" r="1.3" fill="#fff"/></svg>';
+  if (e.kind === 'share') return '<svg class="fi" viewBox="0 0 24 24"><path fill="#5aa0e0" d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.1" fill="none" stroke="#fff" stroke-width="1.1"/><path d="M8.9 13h6.2M12 9.9v6.2" stroke="#fff" stroke-width="1.1"/></svg>';
+  if (e.kind === 'system') return '<svg class="fi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#4a90d9"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg>';
+  if (e.isDir) return FOLDER_SVG;
+  const n = e.name;
+  if (/\.(png|jpe?g|gif|webp|bmp|heic|svg|ico|tiff?)$/i.test(n)) return fileBadge('#17a999', '<circle cx="9" cy="9.5" r="1.7" fill="#fff"/><path d="M5.5 17l3.5-3.6 2.6 2.6 3-3.8 4 4.8z" fill="#fff"/>');
+  if (/\.(mp4|mov|mkv|avi|webm|m4v|wmv|flv)$/i.test(n)) return fileBadge('#8a6cff', '<path d="M9.5 8.3v7.4L16 12z" fill="#fff"/>');
+  if (/\.(mp3|wav|flac|m4a|ogg|aac|wma|opus)$/i.test(n)) return fileBadge('#e0577d', '<path d="M15 6.3l-6 1.6V15a2.3 2.3 0 1 1-1.5-2.15V7l7.5-2z" fill="#fff"/>');
+  if (/\.(zip|7z|rar|tar|gz|xz|bz2|zst)$/i.test(n)) return fileBadge('#b07d4e', '<rect x="10.8" y="4.2" width="2.4" height="2.1" fill="#fff"/><rect x="10.8" y="7.3" width="2.4" height="2.1" fill="#fff"/><rect x="10.3" y="10.4" width="3.4" height="3.2" rx=".6" fill="#fff"/>');
+  if (/\.pdf$/i.test(n)) return fileBadge('#d9534f', '<text x="12" y="15.6" font-size="6.2" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">PDF</text>');
+  if (/\.(xlsx?|csv|tsv|ods)$/i.test(n)) return fileBadge('#2e9e5b', '<rect x="7" y="8" width="10" height="8" rx="1" fill="none" stroke="#fff" stroke-width="1.1"/><path d="M7 11h10M12 8v8" stroke="#fff" stroke-width="1.1"/>');
+  if (/\.(docx?|odt|rtf)$/i.test(n)) return fileBadge('#3b74c4', '<rect x="7.5" y="8.5" width="9" height="1.3" rx=".65" fill="#fff"/><rect x="7.5" y="11.2" width="9" height="1.3" rx=".65" fill="#fff"/><rect x="7.5" y="13.9" width="6" height="1.3" rx=".65" fill="#fff"/>');
+  if (/\.(pptx?|odp)$/i.test(n)) return fileBadge('#d9703a', '<rect x="7" y="8" width="10" height="7" rx="1" fill="none" stroke="#fff" stroke-width="1.1"/><circle cx="12" cy="11.5" r="1.9" fill="#fff"/>');
+  if (/\.(json|js|ts|jsx|tsx|rs|py|go|java|kt|c|h|cpp|hpp|cs|sh|ps1|bat|rb|php|swift|html?|css|xml|ya?ml|toml|sql)$/i.test(n)) return fileBadge('#3f7fd6', '<path d="M10 8.5 7 12l3 3.5M14 8.5 17 12l-3 3.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>');
+  if (/\.(exe|msi|app|apk|deb|rpm|appimage|dmg)$/i.test(n)) return fileBadge('#5a6b86', '<path d="M12 7.3l4.3 2.5v4.9L12 17.2l-4.3-2.5V9.8z" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>');
+  if (/\.(txt|md|log|ini|cfg|conf|env)$/i.test(n)) return fileBadge('#7d8b99', '<rect x="7.5" y="8.5" width="9" height="1.3" rx=".65" fill="#fff"/><rect x="7.5" y="11.2" width="9" height="1.3" rx=".65" fill="#fff"/><rect x="7.5" y="13.9" width="6" height="1.3" rx=".65" fill="#fff"/>');
+  return fileBadge('#9aa7b4', '<rect x="7.5" y="9" width="9" height="1.3" rx=".65" fill="rgba(255,255,255,.9)"/><rect x="7.5" y="11.7" width="9" height="1.3" rx=".65" fill="rgba(255,255,255,.9)"/><rect x="7.5" y="14.4" width="5" height="1.3" rx=".65" fill="rgba(255,255,255,.9)"/>');
 }
 
+// Attach selection / open / context-menu / drag behaviour to a listing item (row or tile).
+function wireEntry(node, e, list) {
+  node.dataset.loc = e.loc;
+  node.setAttribute('draggable', 'true');
+  if (S.sel.has(e.loc)) node.classList.add('sel');
+  if (e.hidden) node.classList.add('hidden-file');
+  node.addEventListener('click', ev => selectRow(e, ev, list));
+  node.addEventListener('dblclick', () => openEntry(e));
+  node.addEventListener('contextmenu', ev => {
+    if (!S.sel.has(e.loc)) { S.sel = new Set([e.loc]); S.anchor = e.loc; paintSel(); showDetailsFor(e.loc); }
+    entryMenu(ev.clientX, ev.clientY);
+  });
+  node.addEventListener('dragstart', ev => {
+    if (!S.sel.has(e.loc)) { S.sel = new Set([e.loc]); paintSel(); }
+    ev.dataTransfer.setData('text/x-navsuite', JSON.stringify([...S.sel]));
+    ev.dataTransfer.setData('text/plain', [...S.sel].join('\n'));
+    ev.dataTransfer.effectAllowed = 'copyMove';
+  });
+  if (e.isDir) dropTarget(node, () => e.loc);
+}
 function renderListing(select) {
   const body = $('#content-body');
   body.innerHTML = '';
   const list = visibleEntries();
   if (!list.length) { body.append(el('div', { class: 'empty', text: S.entries.length ? 'Nothing matches the filter.' : 'This folder is empty.' })); return; }
+  const mode = S.settings.viewMode || 'details';
+  if (mode === 'list') renderListView(body, list);
+  else if (mode === 'small' || mode === 'large') renderIconView(body, list, mode);
+  else renderDetailsView(body, list);
+  if (select) {
+    const row = body.querySelector(`[data-loc="${CSS.escape(select)}"]`);
+    row && row.scrollIntoView({ block: 'center' });
+  }
+}
+function renderDetailsView(body, list) {
   const th = (key, label, cls) => el('th', {
     class: cls, text: label + (S.sort.key === key ? (S.sort.dir > 0 ? ' ▲' : ' ▼') : ''),
     onclick: () => { S.sort = { key, dir: S.sort.key === key ? -S.sort.dir : 1 }; renderListing(); },
@@ -711,37 +779,37 @@ function renderListing(select) {
     th('name', 'Name'), th('modified', 'Modified'), th('kind', 'Type'), th('size', 'Size', 'num'))));
   const tb = el('tbody');
   for (const e of list) {
-    const tr = el('tr', {
-      class: (S.sel.has(e.loc) ? 'sel ' : '') + (e.hidden ? 'hidden-file' : ''), draggable: 'true', 'data-loc': e.loc,
-    },
-      el('td', {}, el('span', { text: entryIcon(e) + '  ' }), e.name),
+    const tr = el('tr', {},
+      el('td', {}, el('span', { class: 'row-ico', html: entryIcon(e) }), displayName(e)),
       el('td', { class: 'muted', text: fmtTime(e.modified) }),
       el('td', { class: 'muted', text: kindLabel(e) }),
       el('td', { class: 'num muted', text: e.isDir ? '' : fmtSize(e.size) }));
-    tr.addEventListener('click', ev => selectRow(e, ev, list));
-    tr.addEventListener('dblclick', () => openEntry(e));
-    tr.addEventListener('contextmenu', ev => {
-      if (!S.sel.has(e.loc)) { S.sel = new Set([e.loc]); S.anchor = e.loc; paintSel(); showDetailsFor(e.loc); }
-      entryMenu(ev.clientX, ev.clientY);
-    });
-    tr.addEventListener('dragstart', ev => {
-      if (!S.sel.has(e.loc)) { S.sel = new Set([e.loc]); paintSel(); }
-      ev.dataTransfer.setData('text/x-navsuite', JSON.stringify([...S.sel]));
-      ev.dataTransfer.setData('text/plain', [...S.sel].join('\n'));
-      ev.dataTransfer.effectAllowed = 'copyMove';
-    });
-    if (e.isDir) dropTarget(tr, () => e.loc);
+    wireEntry(tr, e, list);
     tb.append(tr);
   }
   table.append(tb);
   body.append(table);
-  if (select) {
-    const row = body.querySelector(`tr[data-loc="${CSS.escape(select)}"]`);
-    row && row.scrollIntoView({ block: 'center' });
+}
+function renderListView(body, list) {
+  const wrap = el('div', { class: 'view-list' });
+  for (const e of list) {
+    const item = el('div', { class: 'item' }, el('span', { class: 'ico', html: entryIcon(e) }), el('span', { class: 'nm', text: displayName(e) }));
+    wireEntry(item, e, list);
+    wrap.append(item);
   }
+  body.append(wrap);
+}
+function renderIconView(body, list, mode) {
+  const grid = el('div', { class: 'view-grid ' + mode });
+  for (const e of list) {
+    const item = el('div', { class: 'item' }, el('div', { class: 'ico', html: entryIcon(e) }), el('div', { class: 'nm', text: displayName(e), title: e.name }));
+    wireEntry(item, e, list);
+    grid.append(item);
+  }
+  body.append(grid);
 }
 function paintSel() {
-  for (const tr of document.querySelectorAll('#content-body tr[data-loc]')) tr.classList.toggle('sel', S.sel.has(tr.dataset.loc));
+  for (const n of document.querySelectorAll('#content-body [data-loc]')) n.classList.toggle('sel', S.sel.has(n.dataset.loc));
 }
 function selectRow(e, ev, list) {
   if (ev.shiftKey && S.anchor) {
@@ -768,16 +836,22 @@ async function openEntry(e) {
   openWithSystem(e.loc);
 }
 async function openWithSystem(loc) {
-  try { await invoke('fs_open_system', { loc }); log('Opened with the system app: ' + loc); } catch (err) { fail(err, 'Open'); }
+  try { await invoke('fs_open_system', { loc }); log('Opened with the system app: ' + loc); }
+  catch (err) { fail(err, 'Open'); }
 }
+// Show where an item lives inside Narada: navigate the listing to its folder, select it,
+// and expand the left tree down to that folder.
 async function revealInFolder(loc) {
-  // Prefer the OS file manager (Explorer/Finder) with the item selected.
-  try { await invoke('fs_reveal', { loc }); log('Revealed in file manager: ' + loc); return; }
-  catch { /* remote or unsupported path: browse to its parent inside Narada instead */ }
-  try {
-    const parent = await invoke('fs_parent', { loc });
-    if (parent) go({ type: 'folder', loc: parent }, { select: loc });
-  } catch (e) { fail(e, 'Show in folder'); }
+  const entry = entryByLoc(loc);
+  let folder, select;
+  if (entry && entry.isDir) { folder = loc; select = null; }
+  else {
+    try { folder = await invoke('fs_parent', { loc }); } catch { folder = null; }
+    select = loc;
+  }
+  if (!folder) folder = loc;
+  go({ type: 'folder', loc: folder }, select ? { select } : {});
+  try { await revealInTree(folder); } catch (e) { /* tree reveal is best-effort */ }
 }
 
 function dropTarget(node, destFn) {
@@ -1258,7 +1332,39 @@ function treeNode(label, ico, opts) {
   row.addEventListener('dblclick', toggle);
   if (opts.dropLoc) dropTarget(row, () => opts.dropLoc);
   if (opts.expanded) setTimeout(toggle);
+  // Reveal support: expose the folder loc and an idempotent expander that returns child <li>s.
+  li.__row = row;
+  li.__loc = opts.view && opts.view.type === 'folder' ? opts.view.loc : null;
+  li.__roots = !!(opts.view && opts.view.type === 'roots');
+  li.__expand = async () => {
+    if (opts.load && !open) await toggle();
+    return ul ? Array.from(ul.children).filter(c => c.tagName === 'LI') : [];
+  };
   return li;
+}
+function normLoc(s) { return String(s || '').replace(/[\\/]+$/, '').replace(/\//g, '\\').toLowerCase(); }
+// Expand the tree down to `folderLoc` (local paths) and flash the matching row.
+async function revealInTree(folderLoc) {
+  if (!S.settings.showTree) { S.settings.showTree = true; applyTheme(); saveSettings(); }
+  const target = normLoc(folderLoc);
+  if (!target) return null;
+  const roots = Array.from($('#tree').querySelectorAll('li')).find(li => li.__roots);
+  if (!roots) return null;
+  let children = await roots.__expand();
+  let matched = null;
+  for (let depth = 0; depth < 40; depth++) {
+    const next = children.find(li => li.__loc && (target === normLoc(li.__loc) || target.startsWith(normLoc(li.__loc) + '\\')));
+    if (!next) break;
+    matched = next;
+    if (target === normLoc(next.__loc)) break;
+    children = await next.__expand();
+  }
+  if (matched) {
+    matched.__row.scrollIntoView({ block: 'center' });
+    matched.__row.classList.add('reveal-flash');
+    setTimeout(() => matched.__row.classList.remove('reveal-flash'), 1400);
+  }
+  return matched;
 }
 const folderKids = loc => async () => {
   const list = await invoke('fs_list', { loc });
@@ -1629,6 +1735,25 @@ function setupDock() {
     addEventListener('mousemove', move);
     addEventListener('mouseup', up);
   });
+  // Drag the content/details boundary to resize the details panel; width is persisted.
+  const dsp = $('#details-splitter');
+  dsp.addEventListener('mousedown', ev => {
+    ev.preventDefault();
+    const ws = $('#workspace');
+    const startX = ev.clientX, startW = $('#details').offsetWidth;
+    let w = startW;
+    dsp.classList.add('dragging');
+    document.body.style.cursor = 'col-resize';
+    const move = e => { w = Math.max(200, Math.min(760, startW - (e.clientX - startX))); ws.style.setProperty('--d-w', w + 'px'); };
+    const up = () => {
+      removeEventListener('mousemove', move); removeEventListener('mouseup', up);
+      dsp.classList.remove('dragging');
+      document.body.style.cursor = '';
+      if (S.settings.detailsWidth !== w) { S.settings.detailsWidth = w; saveSettings(); }
+    };
+    addEventListener('mousemove', move);
+    addEventListener('mouseup', up);
+  });
 }
 function fitTerms() { const t = S.terms.get(S.activeTerm); t && setTimeout(() => t.fit.fit(), 0); }
 addEventListener('resize', fitTerms);
@@ -1640,9 +1765,12 @@ async function saveSettings() {
 function applyTheme() {
   const t = S.settings.theme;
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  const a = S.settings.accent;
+  if (a && a !== 'blue') document.documentElement.dataset.accent = a; else delete document.documentElement.dataset.accent;
   $('#workspace').classList.toggle('no-tree', !S.settings.showTree);
-  $('#workspace').classList.toggle('no-sidebar', S.settings.showSidebar === false);
+  $('#workspace').classList.toggle('sidebar-rail', S.settings.showSidebar === false);
   $('#workspace').style.setProperty('--sb-w', (S.settings.sidebarWidth || 210) + 'px');
+  $('#workspace').style.setProperty('--d-w', (S.settings.detailsWidth || 290) + 'px');
   $('#btn-sidebar').classList.toggle('on', S.settings.showSidebar !== false);
   $('#btn-tree').classList.toggle('on', !!S.settings.showTree);
   setDockCollapsed(!!S.settings.dockCollapsed);
@@ -1660,8 +1788,18 @@ function toggleTree() {
 async function openSettings() {
   const s = S.settings;
   const theme = el('select', {}, ...['system', 'light', 'dark'].map(v => el('option', { value: v, text: v, selected: s.theme === v })));
+  // Accent-colour swatches with live preview.
+  let accentVal = s.accent || '';
+  const applyAccentPreview = v => { if (v && v !== 'blue') document.documentElement.dataset.accent = v; else delete document.documentElement.dataset.accent; };
+  const accent = el('div', { class: 'accent-row' });
+  for (const [v, color, name] of [['', '#2f6fde', 'Blue'], ['teal', '#17a999', 'Teal'], ['purple', '#7a5cff', 'Purple'], ['green', '#2e9e5b', 'Green'], ['amber', '#d6880c', 'Amber'], ['rose', '#e0577d', 'Rose'], ['crimson', '#d23b53', 'Crimson'], ['slate', '#5b6b86', 'Slate']]) {
+    const sw = el('button', { type: 'button', class: 'swatch' + (accentVal === v ? ' on' : ''), style: 'background:' + color, title: name,
+      onclick: () => { accentVal = v; for (const b of accent.children) b.classList.toggle('on', b === sw); applyAccentPreview(v); } });
+    accent.append(sw);
+  }
   const shell = el('select', {}, ...S.shells.map(x => el('option', { value: x.id, text: x.name, selected: s.defaultShell === x.id })));
   const hidden = el('input', { type: 'checkbox', checked: s.showHidden });
+  const exts = el('input', { type: 'checkbox', checked: s.showExtensions });
   const tree = el('input', { type: 'checkbox', checked: s.showTree });
   const verify = el('input', { type: 'checkbox', checked: s.verifyCopies });
   const manifest = el('input', { type: 'checkbox', checked: s.writeManifest });
@@ -1673,16 +1811,16 @@ async function openSettings() {
   const dropExp = el('input', { type: 'number', value: s.dropExpiryHours });
   const chk = (box, text) => el('p', {}, el('label', { style: 'display:inline;color:inherit' }, box, ' ' + text));
   const body = el('div', {},
-    el('label', { text: 'Theme' }), theme, el('label', { text: 'Default shell' }), shell,
+    el('label', { text: 'Theme' }), theme, el('label', { text: 'Accent colour' }), accent, el('label', { text: 'Default shell' }), shell,
     el('label', { text: 'Path form copied by Ctrl+Shift+C' }), pathForm,
-    chk(hidden, 'Show hidden files'), chk(tree, 'Show the tree'),
+    chk(hidden, 'Show hidden files'), chk(exts, 'Show file extensions'), chk(tree, 'Show the tree'),
     chk(verify, 'Check every copy with SHA-256'), chk(manifest, 'Write SHA256SUMS files'),
     el('label', { text: 'Extra subnets to scan' }), subnets, el('label', { text: 'Minutes between background scans (0 = only when asked)' }), interval,
     chk(dropOn, 'Run the phone drop page'), el('label', { text: 'Drop page port' }), dropPort, el('label', { text: 'Hours a file waits for a phone' }), dropExp);
   const ok = await modal('Settings', body, [{ label: 'Cancel', value: null }, { label: 'Save', primary: true, value: true }]);
-  if (!ok) return;
+  if (!ok) { applyTheme(); return; } // revert any live accent preview
   Object.assign(s, {
-    theme: theme.value, defaultShell: shell.value, showHidden: hidden.checked, showTree: tree.checked, verifyCopies: verify.checked,
+    theme: theme.value, accent: accentVal, defaultShell: shell.value, showHidden: hidden.checked, showExtensions: exts.checked, showTree: tree.checked, verifyCopies: verify.checked,
     writeManifest: manifest.checked, extraSubnets: subnets.value.split(',').map(x => x.trim()).filter(Boolean),
     scanIntervalMin: Number(interval.value) || 0, defaultPathForm: pathForm.value.trim(), dropEnabled: dropOn.checked,
     dropPort: Number(dropPort.value) || 8765, dropExpiryHours: Number(dropExp.value) || 24,
@@ -1735,7 +1873,7 @@ function setupKeys() {
       let i = list.findIndex(x => x.loc === S.anchor);
       i = e.key === 'ArrowDown' ? Math.min(list.length - 1, i + 1) : Math.max(0, i - 1);
       selectRow(list[i], { shiftKey: e.shiftKey }, list);
-      document.querySelector(`#content-body tr[data-loc="${CSS.escape(list[i].loc)}"]`)?.scrollIntoView({ block: 'nearest' });
+      document.querySelector(`#content-body [data-loc="${CSS.escape(list[i].loc)}"]`)?.scrollIntoView({ block: 'nearest' });
     }
   });
 }
@@ -1756,6 +1894,9 @@ async function main() {
   $('#btn-settings').onclick = openSettings;
   $('#btn-sidebar').onclick = toggleSidebar;
   $('#btn-tree').onclick = toggleTree;
+  const vm = $('#view-mode');
+  vm.value = S.settings.viewMode || 'details';
+  vm.onchange = () => { S.settings.viewMode = vm.value; saveSettings(); renderListing(); };
   $('#crumbs').onclick = startEdit;
   const ai = $('#address-input');
   ai.addEventListener('keydown', e => { if (e.key === 'Enter') { endEdit(); openTyped(ai.value); } });
@@ -1764,7 +1905,7 @@ async function main() {
     if (S.view.type === 'section') showSection(S.view.id); else if (S.view.type === 'folder' || S.view.type === 'roots' || S.view.type === 'favourites') renderListing();
   });
   $('#content-body').addEventListener('contextmenu', e => {
-    if (e.target.closest('tr')) return;
+    if (e.target.closest('[data-loc]')) return;
     if (S.view.type !== 'folder') return;
     menu([
       S.clip && { label: `Paste ${S.clip.locs.length} item(s)`, key: 'Ctrl+V', run: () => paste() },
@@ -1774,7 +1915,7 @@ async function main() {
       { label: 'Refresh', key: 'F5', run: () => go(S.view, { push: false }) },
     ].filter(Boolean), e.clientX, e.clientY);
   });
-  $('#content-body').addEventListener('click', e => { if (!e.target.closest('tr') && S.view.type === 'folder') { S.sel.clear(); paintSel(); showFolderDetails(S.view.loc); } });
+  $('#content-body').addEventListener('click', e => { if (!e.target.closest('[data-loc]') && S.view.type === 'folder') { S.sel.clear(); paintSel(); showFolderDetails(S.view.loc); } });
 
   await listen('scan://event', onScanEvent);
   await listen('records://update', onRecords);

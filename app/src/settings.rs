@@ -29,7 +29,11 @@ pub struct Settings {
     pub scan_interval_min: u32,
     /// "system" | "light" | "dark"
     pub theme: String,
+    /// Accent colour: "" (blue, default) | teal | purple | green | amber | rose | crimson | slate.
+    pub accent: String,
     pub show_hidden: bool,
+    /// Show file extensions for known types (off = hide them, like Explorer's default).
+    pub show_extensions: bool,
     pub show_tree: bool,
     /// Show the left sidebar (sections list); toggled from the toolbar (Ctrl+B).
     pub show_sidebar: bool,
@@ -37,6 +41,10 @@ pub struct Settings {
     pub dock_collapsed: bool,
     /// Width of the left sidebar in pixels (drag-to-resize).
     pub sidebar_width: u32,
+    /// Width of the right details panel in pixels (drag-to-resize).
+    pub details_width: u32,
+    /// Listing view: "details" | "list" | "small" | "large".
+    pub view_mode: String,
     /// Check every copy against the source with SHA-256 (E9).
     pub verify_copies: bool,
     pub write_manifest: bool,
@@ -65,11 +73,15 @@ impl Default for Settings {
             extra_subnets: Vec::new(),
             scan_interval_min: 15,
             theme: "system".into(),
-            show_hidden: true,
+            accent: String::new(),
+            show_hidden: false,
+            show_extensions: false,
             show_tree: true,
             show_sidebar: true,
             dock_collapsed: false,
             sidebar_width: 210,
+            details_width: 290,
+            view_mode: "large".into(),
             verify_copies: true,
             write_manifest: false,
             drop_enabled: true,
