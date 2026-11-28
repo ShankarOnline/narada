@@ -172,6 +172,14 @@ table.list-table { width: 100%; border-collapse: collapse; }
 .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); padding: 0; cursor: pointer; transition: transform .1s; }
 .swatch:hover { transform: scale(1.12); }
 .swatch.on { outline: 2px solid var(--text); outline-offset: 2px; border-color: var(--panel); }
+/* Help dialog */
+kbd { font: 11px var(--mono); background: var(--panel-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; }
+.help h4 { margin: 14px 0 6px; font-size: 14px; }
+.help ul { margin: 4px 0; padding-left: 20px; }
+.help li { margin: 3px 0; }
+.help-sc { width: 100%; border-collapse: collapse; font-size: 13px; }
+.help-sc td { padding: 3px 8px 3px 0; vertical-align: top; }
+.help-sc .sc-keys { white-space: nowrap; width: 150px; }
 /* List view: compact, wrapping columns, names only */
 .view-list { column-width: 230px; column-gap: 14px; padding: 8px 10px; }
 .view-list .item { display: flex; align-items: center; gap: 7px; padding: 3px 6px; border-radius: 5px; cursor: default; break-inside: avoid; white-space: nowrap; overflow: hidden; }

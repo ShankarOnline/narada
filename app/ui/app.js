@@ -1831,6 +1831,39 @@ async function openSettings() {
   render();
 }
 
+async function openHelp() {
+  const kb = k => el('kbd', { text: k });
+  const sc = (keys, desc) => el('tr', {}, el('td', { class: 'sc-keys' }, ...keys.flatMap((k, i) => i ? [' + ', kb(k)] : [kb(k)])), el('td', { text: desc }));
+  const shortcuts = el('table', { class: 'help-sc' }, el('tbody', {},
+    sc(['Enter'], 'Open the selected file or folder'),
+    sc(['Ctrl', 'L'], 'Edit the address / path'),
+    sc(['Ctrl', '`'], 'Show or hide the bottom dock'),
+    sc(['Ctrl', 'B'], 'Collapse the sidebar to an icon rail'),
+    sc(['Ctrl', 'Shift', 'B'], 'Show or hide the tree'),
+    sc(['Ctrl', 'Shift', 'T'], 'Open a terminal in this folder'),
+    sc(['Ctrl', 'Shift', 'C'], 'Copy the path'),
+    sc(['Ctrl', 'Shift', 'N'], 'New folder'),
+    sc(['Ctrl', 'C'], 'Copy'), sc(['Ctrl', 'X'], 'Cut'), sc(['Ctrl', 'V'], 'Paste'),
+    sc(['Ctrl', 'A'], 'Select all'), sc(['Delete'], 'Move to trash'), sc(['F5'], 'Refresh'),
+  ));
+  const body = el('div', { class: 'help' },
+    el('p', { text: 'Narada is one explorer for your files, the systems on your network and tailnet, your phones and your drives.' }),
+    el('h4', { text: 'Quick start' }),
+    el('ul', {},
+      el('li', { html: 'Press <b>Scan</b> to find the systems on your network and tailnet.' }),
+      el('li', { html: 'Browse <b>This computer</b> for drives and folders, or pick a section in the sidebar.' }),
+      el('li', { html: 'Choose a <b>view</b> (Details / List / Small / Large icons) from the toolbar.' }),
+      el('li', { html: 'Select a file to preview it; double-click to open it in its app.' }),
+      el('li', { html: 'Drag panel edges to resize; collapse the sidebar (Ctrl+B) or tree for more room.' }),
+      el('li', { html: 'Use the bottom dock for the <b>terminal</b>, <b>transfers</b>, <b>probes</b> and <b>phone drop</b>.' }),
+    ),
+    el('h4', { text: 'Keyboard shortcuts' }), shortcuts,
+    el('p', { class: 'muted', style: 'margin-top:12px' }, 'Full guide and videos: ',
+      el('a', { href: '#', text: 'toggleminds.com/narada', onclick: e => { e.preventDefault(); openUrl('https://toggleminds.com/narada/help/'); } })),
+  );
+  await modal('Help & shortcuts', body, [{ label: 'Close', value: true, primary: true }]);
+}
+
 /* ---------- keyboard ---------- */
 function setupKeys() {
   addEventListener('keydown', async e => {
@@ -1892,6 +1925,7 @@ async function main() {
   $('#btn-refresh').onclick = () => go(S.view, { push: false });
   $('#btn-scan').onclick = scan;
   $('#btn-settings').onclick = openSettings;
+  $('#btn-help').onclick = openHelp;
   $('#btn-sidebar').onclick = toggleSidebar;
   $('#btn-tree').onclick = toggleTree;
   const vm = $('#view-mode');
