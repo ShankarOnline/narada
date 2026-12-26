@@ -1629,7 +1629,7 @@ async function renderPhones() {
   if (!S.phones.length) right.append(el('p', { class: 'muted', text: 'No phones yet.' }));
   for (const p of S.phones) {
     right.append(el('div', { class: 'phone-row' },
-      el('span', { text: p.platform === 'ios' ? '' : '🤖' }), el('span', { text: p.name }),
+      el('span', { text: p.platform === 'ios' ? '📱' : p.platform === 'android' ? '🤖' : '💻' }), el('span', { text: p.name }),
       el('span', { class: 'muted', text: `${p.ip || ''} · seen ${fmtAgo(Date.parse(p.lastSeen) || p.lastSeen)}` }),
       el('span', { class: 'spacer', style: 'flex:1' }),
       el('button', { text: 'Send selected', disabled: !S.sel.size, onclick: () => sendToPhone(p.id, [...S.sel]) }),
@@ -1644,18 +1644,45 @@ async function renderPhones() {
       el('button', { text: 'Move here', disabled: S.view.type !== 'folder', onclick: () => startTransfer([f.path], S.view.loc, 'move').then(refreshPhones) })));
   }
   host.append(left, right);
-  if (!S.drop) await newTicket(false); else drawTicket();
+  await newTicket(false);
   async function newTicket(force = true) {
     try {
-      S.dropUrls = S.dropUrls || await invoke('drop_urls');
+      // Read the addresses every time: the computer's IP changes when it moves network,
+      // and a QR code pointing at the old one never loads on the phone.
+      S.dropUrls = await invoke('drop_urls');
       urlSel.innerHTML = '';
       for (const u of S.dropUrls) urlSel.append(el('option', { value: u, text: u, selected: u === S.dropHost }));
       urlSel.onchange = () => { S.dropHost = urlSel.value; newTicket(); };
-      if (force || !S.drop) S.drop = await invoke('drop_ticket', { base: urlSel.value || S.dropUrls[0] || '' });
+      const base = urlSel.value || S.dropUrls[0] || '';
+      // Join codes last 10 minutes and work once: reuse one only while it is fresh and for this address.
+      const fresh = S.drop && S.drop.expires - Date.now() > 60000 && sameHost(S.drop.url, base);
+      if (force || !fresh) S.drop = await invoke('drop_ticket', { base });
       drawTicket();
     } catch (e) { qr.textContent = 'The drop page is not running: ' + errText(e); }
   }
-  function drawTicket() { qr.innerHTML = S.drop.qrSvg; qr.append(el('div', { class: 'mono muted', style: 'font-size:11px;word-break:break-all', text: S.drop.url })); }
+  function drawTicket() {
+    qr.innerHTML = S.drop.qrSvg;
+    qr.append(el('div', { class: 'mono', style: 'font-size:15px;letter-spacing:1px', text: 'Code ' + S.drop.code }),
+      el('div', { class: 'mono muted', style: 'font-size:11px;word-break:break-all', text: S.drop.url }));
+    // While the panel shows this code, check every 15 s: swap in a new one just before it runs
+    // out, or at once if the computer's address changed (Wi-Fi reconnect, another network).
+    clearTimeout(S.dropTimer);
+    S.dropTimer = setTimeout(async function check() {
+      if (!qr.isConnected) return;
+      const expiring = S.drop.expires - Date.now() < 60000;
+      let moved = false;
+      try { moved = !(await invoke('drop_urls')).some(u => sameHost(S.drop.url, u)); } catch { /* keep the code on screen */ }
+      if (!qr.isConnected) return;
+      if (expiring || moved) newTicket();
+      else S.dropTimer = setTimeout(check, 15000);
+    }, 15000);
+  }
+}
+// True if two URLs point at the same host and port. drop_urls always lists http://, while a
+// ticket uses https:// when TLS is on, so the scheme is ignored.
+function sameHost(a, b) {
+  const hostPort = u => u.replace(/^[a-z]+:\/\//i, '').split('/')[0];
+  return hostPort(a) === hostPort(b);
 }
 function sendToPhoneMenu(locs, x, y) { menu(S.phones.map(p => ({ label: p.name, run: () => sendToPhone(p.id, locs) })), x, y); }
 async function sendToPhone(id, locs) {
