@@ -429,6 +429,7 @@ async function openTyped(text) {
 
 /* ---------- render ---------- */
 async function render(select) {
+  paintMoveHere();
   renderSidebar();
   renderCrumbs();
   const v = S.view;
@@ -1575,6 +1576,8 @@ function onXferEvent(ev) {
       j._logged = true;
       log(`Transfer ${j.id} ${String(j.state).toLowerCase()}: ${j.filesDone}/${j.filesTotal} files${j.error ? ' — ' + j.error : ''}`);
       if (S.view.type === 'folder') go(S.view, { push: false });
+      // A finished "Move here" takes the file out of the received list.
+      refreshPhones();
     }
     renderJobs();
   } else if (e.type === 'fileDone') { /* per-file digests go to the log only when asked */ }
@@ -1638,12 +1641,14 @@ async function renderPhones() {
   }
   right.append(el('div', { class: 'section-label', text: `Received on this computer (${S.inbox.length})` }));
   for (const f of S.inbox) {
-    right.append(el('div', { class: 'phone-row' }, el('span', { text: f.name }), el('span', { class: 'muted', text: `${fmtSize(f.size)} from ${f.from} · SHA-256 ${String(f.sha256).slice(0, 12)}…` }),
+    right.append(el('div', { class: 'phone-row' }, el('span', { text: f.name }), el('span', { class: 'muted', text: `${fmtSize(f.size)} from ${senderName(f.from)} · SHA-256 ${String(f.sha256).slice(0, 12)}…` }),
       el('span', { style: 'flex:1' }),
       el('button', { text: 'Show in folder', onclick: () => revealInFolder(f.path) }),
-      el('button', { text: 'Move here', disabled: S.view.type !== 'folder', onclick: () => startTransfer([f.path], S.view.loc, 'move').then(refreshPhones) })));
+      // Enabled by paintMoveHere(); the list refreshes when the move finishes (onXferEvent).
+      el('button', { text: 'Move here', 'data-move': f.path, onclick: () => startTransfer([f.path], S.view.loc, 'move') })));
   }
   host.append(left, right);
+  paintMoveHere();
   await newTicket(false);
   async function newTicket(force = true) {
     try {
@@ -1676,6 +1681,36 @@ async function renderPhones() {
       if (expiring || moved) newTicket();
       else S.dropTimer = setTimeout(check, 15000);
     }, 15000);
+  }
+}
+// Who sent a received file: the phone's name, not its internal id.
+function senderName(id) {
+  return S.phones.find(p => p.id === id)?.name || 'a phone that was forgotten';
+}
+// The folder a local path is in ("C:\a\b.jpg" -> "C:\a").
+function parentPath(p) {
+  const s = String(p).replace(/[\\/]+$/, '');
+  const i = Math.max(s.lastIndexOf('\\'), s.lastIndexOf('/'));
+  return i > 0 ? s.slice(0, i) : s;
+}
+// True if two local paths name the same folder. Windows paths ignore case and slash direction.
+function samePath(a, b) {
+  const win = p => /^[a-z]:[\\/]|^\\\\/i.test(p);
+  const norm = p => { let s = String(p).replace(/[\\/]+$/, ''); if (win(s)) s = s.replace(/\//g, '\\').toLowerCase(); return s; };
+  return norm(a) === norm(b);
+}
+// "Move here" moves a received file into the folder open in the main view. It needs an open
+// folder other than the file's own. Called on every navigation (render), because the
+// buttons stay on screen while the view changes underneath them.
+function paintMoveHere() {
+  const v = S.view;
+  for (const b of document.querySelectorAll('#phones button[data-move]')) {
+    const inFolder = v.type === 'folder';
+    const own = inFolder && samePath(v.loc, parentPath(b.dataset.move));
+    b.disabled = !inFolder || own;
+    b.title = !inFolder ? 'Open a folder first, then move the file into it'
+      : own ? 'The file is already in this folder: open another one'
+      : `Move into ${v.loc}`;
   }
 }
 // True if two URLs point at the same host and port. drop_urls always lists http://, while a

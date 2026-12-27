@@ -347,6 +347,34 @@ async fn send_to_phone_expiry_sweep_and_dismiss() {
 }
 
 #[tokio::test]
+async fn inbox_forgets_files_moved_away() {
+    let t = setup();
+    let (_, id) = join(&t, IPHONE_UA).await;
+    for name in ["a.jpg", "b.jpg"] {
+        let up = t.inner.create_upload(&id, name, 0, SYSTEM).await.unwrap();
+        t.inner.end_chunk(&up.id, 0, true);
+        t.inner.finish_upload(&up.id).await.unwrap();
+    }
+    let files = t.inner.inbox(SYSTEM);
+    assert_eq!(files.len(), 2);
+
+    // "Move here" moves the file out of the inbox folder.
+    let moved = files.iter().find(|f| f.name == "a.jpg").unwrap();
+    let dest = t.cfg.data_dir.join("a-moved.jpg");
+    std::fs::rename(&moved.path, &dest).unwrap();
+
+    let left = t.inner.inbox(SYSTEM);
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0].name, "b.jpg");
+    assert!(dest.exists(), "forgetting must not touch the moved file");
+
+    // The pruned list is what gets saved.
+    t.inner.save().await;
+    let inner2 = Inner::load(t.cfg.clone(), Arc::new(|_| {})).unwrap();
+    assert_eq!(inner2.inbox(SYSTEM).len(), 1);
+}
+
+#[tokio::test]
 async fn state_survives_restart() {
     let t = setup();
     let (tok, id) = join(&t, IPHONE_UA).await;

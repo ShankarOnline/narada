@@ -359,8 +359,20 @@ impl Inner {
 
     // ----- files -------------------------------------------------------------
 
+    /// Files waiting for `recipient`. Files that are no longer on disk (moved
+    /// with "Move here", or moved or deleted outside Narada) are forgotten here.
     pub(crate) fn inbox(&self, recipient: &str) -> Vec<DropFile> {
-        self.mem().persist.files.iter().filter(|f| f.to == recipient).cloned().collect()
+        let (files, pruned) = {
+            let mut m = self.mem();
+            let before = m.persist.files.len();
+            m.persist.files.retain(|f| f.path.exists());
+            let pruned = m.persist.files.len() != before;
+            (m.persist.files.iter().filter(|f| f.to == recipient).cloned().collect(), pruned)
+        };
+        if pruned {
+            self.mark_dirty();
+        }
+        files
     }
 
     pub(crate) fn file(&self, id: &str) -> Option<DropFile> {
