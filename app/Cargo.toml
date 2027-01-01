@@ -1,6 +1,7 @@
 [package]
 name = "narada"
 version.workspace = true
+license.workspace = true
 edition.workspace = true
 description = "Unified file and network explorer"
 

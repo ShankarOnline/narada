@@ -2,6 +2,7 @@
 name = "disks"
 version = "0.1.0"
 edition = "2024"
+license = "GPL-3.0-or-later"
 description = "Drive/partition listing, mount/eject, read-only raw file system access (ext2/3/4, NTFS)"
 
 [dependencies]
